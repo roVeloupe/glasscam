@@ -9,7 +9,7 @@ struct DevicesView: View {
             AuroraBackground()
 
             if model.isLoggedIn {
-                JiaWebView(url: URL(string: "https://my.jia.360.cn/web/myList")!,
+                JiaWebView(url: URL(string: "https://my.jia.360.cn/web/index")!,
                            scanSNs: true,
                            onCookies: { model.ingest(cookies: $0) },
                            onSNs: { model.addSNs($0) })

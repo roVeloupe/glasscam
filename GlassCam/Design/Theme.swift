@@ -27,6 +27,7 @@ struct AuroraBackground: View {
                 .blur(radius: 150)
                 .offset(x: -90, y: 430)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
         .ignoresSafeArea()
     }
 }

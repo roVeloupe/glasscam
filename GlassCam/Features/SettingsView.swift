@@ -10,7 +10,7 @@ struct SettingsView: View {
             ZStack {
                 AuroraBackground()
 
-                ScrollView {
+                PageScroll {
                     VStack(spacing: 16) {
                         HStack(spacing: 14) {
                             Image(systemName: "person.crop.circle.fill")
@@ -91,9 +91,7 @@ struct SettingsView: View {
                         .tint(.red)
                         .disabled(!model.isLoggedIn)
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 6)
-                    .padding(.bottom, 28)
+                    .padding(.bottom, 26)
                 }
             }
             .navigationTitle("我的")

@@ -14,7 +14,7 @@ struct PlaybackView: View {
             ZStack {
                 AuroraBackground()
 
-                ScrollView {
+                PageScroll {
                     VStack(spacing: 16) {
                         VStack(spacing: 14) {
                             HStack {
@@ -120,9 +120,7 @@ struct PlaybackView: View {
                             }
                         }
                     }
-                    .padding(.horizontal, 18)
-                    .padding(.top, 6)
-                    .padding(.bottom, 28)
+                    .padding(.bottom, 26)
                 }
             }
             .navigationTitle("回放")

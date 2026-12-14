@@ -8,7 +8,7 @@ struct LoginView: View {
         ZStack {
             AuroraBackground()
 
-            ScrollView {
+            PageScroll {
                 VStack(spacing: 26) {
                     Spacer(minLength: 48)
 
@@ -55,7 +55,6 @@ struct LoginView: View {
                         .foregroundStyle(.tertiary)
                         .multilineTextAlignment(.center)
                 }
-                .padding(.horizontal, 22)
                 .padding(.bottom, 40)
             }
         }
@@ -71,7 +70,7 @@ struct LoginSheet: View {
 
     var body: some View {
         NavigationStack {
-            JiaWebView(url: URL(string: "https://my.jia.360.cn/web/myList")!,
+            JiaWebView(url: URL(string: "https://my.jia.360.cn/web/index")!,
                        onCookies: { cookies in
                            model.ingest(cookies: cookies)
                            if model.isLoggedIn { dismiss() }
