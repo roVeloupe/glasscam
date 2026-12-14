@@ -11,7 +11,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -19,7 +19,9 @@ jobs:
       - name: Toolchain
         run: |
           ls /Applications | grep -i '^Xcode' || true
-          sudo xcode-select -s /Applications/Xcode_26.3.app
+          LATEST=$(ls -d /Applications/Xcode*.app | sort -V | tail -n 1)
+          echo "using $LATEST"
+          sudo xcode-select -s "$LATEST"
           xcodebuild -version
           xcrun --sdk iphoneos --show-sdk-version
 
