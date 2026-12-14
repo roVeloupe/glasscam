@@ -17,6 +17,8 @@ targets:
     deploymentTarget: "26.0"
     sources:
       - path: GlassCam
+        excludes:
+          - "Info.plist"
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.roveloupe.glasscam
