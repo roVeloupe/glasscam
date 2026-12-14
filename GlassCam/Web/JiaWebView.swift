@@ -19,6 +19,7 @@ struct JiaWebView: UIViewRepresentable {
 
         let webView = WKWebView(frame: .zero, configuration: config)
         webView.navigationDelegate = context.coordinator
+        webView.uiDelegate = context.coordinator
         webView.allowsBackForwardNavigationGestures = true
         webView.isOpaque = false
         webView.backgroundColor = .clear
@@ -36,7 +37,7 @@ struct JiaWebView: UIViewRepresentable {
         coordinator.stopScan()
     }
 
-    final class Coordinator: NSObject, WKNavigationDelegate {
+    final class Coordinator: NSObject, WKNavigationDelegate, WKUIDelegate {
         private let parent: JiaWebView
         weak var webView: WKWebView?
         private var timer: Timer?
@@ -86,6 +87,17 @@ struct JiaWebView: UIViewRepresentable {
 
         func webView(_ webView: WKWebView, didCommit navigation: WKNavigation!) {
             syncCookies(from: webView)
+        }
+
+        /// 360 登录页部分按钮使用 target=_blank，WKWebView 默认不处理，这里改为当前页加载。
+        func webView(_ webView: WKWebView,
+                     createWebViewWith configuration: WKWebViewConfiguration,
+                     for navigationAction: WKNavigationAction,
+                     windowFeatures: WKWindowFeatures) -> WKWebView? {
+            if navigationAction.targetFrame == nil {
+                webView.load(navigationAction.request)
+            }
+            return nil
         }
     }
 }
