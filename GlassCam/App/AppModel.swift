@@ -8,6 +8,10 @@ final class AppModel {
     var isLoggedIn = false
     var cookieCount = 0
     var knownSNs: [String] = []
+    var cameras: [Camera] = []
+    var isLoadingDevices = false
+    var deviceError: String?
+    var selectedTab = 0
     var events: [CloudEvent] = []
     var isLoading = false
     var errorText: String?
@@ -68,6 +72,21 @@ final class AppModel {
         cookieCount = 0
         events = []
         errorText = nil
+    }
+
+    func loadDevices() async {
+        guard isLoggedIn else { return }
+        isLoadingDevices = true
+        deviceError = nil
+        defer { isLoadingDevices = false }
+        do {
+            cameras = try await JiaClient.shared.devices()
+            addSNs(cameras.map(\.sn))
+            if selectedSN.isEmpty { selectedSN = cameras.first?.sn ?? "" }
+        } catch {
+            cameras = []
+            deviceError = error.localizedDescription
+        }
     }
 
     func loadEvents() async {

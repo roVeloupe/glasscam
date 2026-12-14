@@ -4,14 +4,15 @@ struct RootView: View {
     @Environment(AppModel.self) private var model
 
     var body: some View {
-        TabView {
-            Tab("设备", systemImage: "video.fill") {
+        @Bindable var model = model
+        TabView(selection: $model.selectedTab) {
+            Tab("设备", systemImage: "video.fill", value: 0) {
                 DevicesView()
             }
-            Tab("回放", systemImage: "play.rectangle.fill") {
+            Tab("回放", systemImage: "play.rectangle.fill", value: 1) {
                 PlaybackView()
             }
-            Tab("我的", systemImage: "person.crop.circle") {
+            Tab("我的", systemImage: "person.crop.circle", value: 2) {
                 SettingsView()
             }
         }

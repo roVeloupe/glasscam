@@ -9,11 +9,22 @@ iOS 26 / Liquid Glass 的 360 智能摄像机客户端（个人实验项目）�
 | 模块 | 状态 | 说明 |
 |---|---|---|
 | 登录 | ✅ | 内嵌官方网页完成 360 账号登录，抓取 `jia_web_sid` 会话，不接触密码 |
-| 设备 | ✅ | 官方网页内核渲染设备页，自动收录设备序列号 |
-| 实时画面 | ✅（网页内核） | iOS 无法加载 Android 的 GodSees `.so`，实时画面复用官方 H5 播放链路 |
+| 设备 | ✅ | 原生列表，解析 `myList` 的 `window.__ipcs_data` |
+| 实时画面 | ⚠️ | 网页端 `/app/playV2` 返回 HTTP-FLV + playKey(AES)，原生解码接入中 |
 | 云录像列表 | ✅（原生） | `q2.jia.360.cn/cloud/getEventList`，原生列表 + 日期筛选 |
 | 云录像播放 | ⚠️ | `eventHls` 直接交给 AVPlayer；若为加密 HLS，需要后续移植 JPlayer 解密 |
 | 广告/推送 | — | 不含 |
+
+## 网页端接口（已还原）
+
+| 用途 | 接口 |
+|---|---|
+| 网页登录 | `GET /web/login?from=mpc_ipcam_web&taskid=<ms>` |
+| 设备页 | `GET https://my.jia.360.cn/web/myList`（HTML 内 `window.__ipcs_data`） |
+| 开直播 | `GET /app/playV2?taskid=&from=mpc_ipcam_web&sn=&mode=0` → `relayStream`/`playKey` |
+| 直播流 | `https://flv-live.jia.360.cn/live_jia_personal/<relayStream>.flv` |
+| 云录像列表 | `POST https://q2.jia.360.cn/cloud/getEventList` |
+| 云录像索引 | `POST https://q5.jia.360.cn/event/getIndex` |
 
 ## 技术栈
 
