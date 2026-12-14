@@ -70,7 +70,7 @@ struct SettingsView: View {
 
                         VStack(alignment: .leading, spacing: 12) {
                             SectionLabel(text: "关于")
-                            InfoRow(title: "版本", value: "0.1.0 (1)")
+                            InfoRow(title: "版本", value: "0.1.1 (2)")
                             InfoRow(title: "界面", value: "iOS 26 · Liquid Glass")
                             InfoRow(title: "数据通道", value: "jia.360.cn / q2.jia.360.cn")
                             Text("实时画面由官方网页内核渲染；云录像为原生查询与播放。应用不含广告与推送。")
