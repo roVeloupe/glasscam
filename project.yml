@@ -20,6 +20,8 @@ targets:
         excludes:
           - "Info.plist"
     dependencies:
+      - framework: Frameworks/QHVCCommonKit.framework
+        embed: true
       - framework: Frameworks/QHVCPlayerKit.framework
         embed: true
     settings:
