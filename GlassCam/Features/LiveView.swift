@@ -103,7 +103,7 @@ private struct PlayerSurface: UIViewRepresentable {
 
     final class Coordinator {
         var controller: GCPlayerController?
-        var setPhase: ((LivePhase) -> Void)?
+        var phase: Binding<LivePhase>?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -118,17 +118,15 @@ private struct PlayerSurface: UIViewRepresentable {
         container.addSubview(surface)
 
         context.coordinator.controller = controller
-        context.coordinator.setPhase = { newPhase in
-            phase = newPhase
-        }
+        context.coordinator.phase = $phase
         controller.onState = { [weak coordinator = context.coordinator] state in
             switch state {
             case "ready":
-                coordinator?.setPhase?(.playing)
+                coordinator?.phase?.wrappedValue = .playing
             case let value where value.hasPrefix("error:"):
-                coordinator?.setPhase?(.failed("解码失败（\(value.dropFirst(6))）"))
+                coordinator?.phase?.wrappedValue = .failed("解码失败（\(value.dropFirst(6))）")
             case "finished":
-                coordinator?.setPhase?(.failed("画面已结束"))
+                coordinator?.phase?.wrappedValue = .failed("画面已结束")
             default:
                 break
             }
