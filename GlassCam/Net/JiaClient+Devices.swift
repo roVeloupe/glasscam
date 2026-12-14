@@ -10,6 +10,11 @@ extension JiaClient {
         req.setValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36",
                      forHTTPHeaderField: "User-Agent")
         req.setValue("https://my.jia.360.cn/web/index", forHTTPHeaderField: "Referer")
+        if let cookies = HTTPCookieStorage.shared.cookies(for: url), !cookies.isEmpty {
+            for (key, value) in HTTPCookie.requestHeaderFields(with: cookies) {
+                req.setValue(value, forHTTPHeaderField: key)
+            }
+        }
 
         let (data, resp) = try await URLSession.shared.data(for: req)
         let code = (resp as? HTTPURLResponse)?.statusCode ?? -1
