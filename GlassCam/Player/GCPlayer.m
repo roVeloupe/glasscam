@@ -1,0 +1,86 @@
+#import "GCPlayer.h"
+#import <QHVCPlayerKit/QHVCPlayerKit.h>
+
+@interface GCPlayerController () <QHVCPlayerDelegate>
+@property (nonatomic, strong, nullable) QHVCPlayer *player;
+@property (nonatomic, copy) NSString *url;
+@property (nonatomic, copy, nullable) NSString *key;
+@end
+
+@implementation GCPlayerController
+
+- (instancetype)initWithURL:(NSString *)url key:(NSString *)key {
+    self = [super init];
+    if (self) {
+        _url = [url copy];
+        _key = [key copy];
+    }
+    return self;
+}
+
+- (UIView *)makeViewWithFrame:(CGRect)frame {
+    NSMutableDictionary *options = [@{
+        @"streamType": @(QHVCStreamTypeDefault),
+        @"hardDecode": @YES,
+        @"playMode": @0,
+        @"mute": @NO
+    } mutableCopy];
+
+    // 360's ffmpeg patch reads these AVOptions for private (encrypted) FLV.
+    if (self.key.length > 0) {
+        options[@"decrypt_key"] = self.key;
+        options[@"decryption_key_360"] = self.key;
+    }
+
+    self.player = [[QHVCPlayer alloc] initWithURL:self.url
+                                       channelId:nil
+                                          userId:nil
+                                        playType:QHVCPlayTypeLive
+                                         options:options];
+    self.player.playerDelegate = self;
+    [self.player setRenderMode:QHVCPlayerRenderModeOut];
+    return [self.player createPlayerViewWithFrame:frame];
+}
+
+- (void)play {
+    [self.player prepare];
+}
+
+- (void)stop {
+    self.player.playerDelegate = nil;
+    [self.player stop];
+    self.player = nil;
+}
+
+- (void)emit:(NSString *)state {
+    void (^block)(NSString *) = self.onState;
+    if (!block) { return; }
+    if ([NSThread isMainThread]) {
+        block(state);
+    } else {
+        dispatch_async(dispatch_get_main_queue(), ^{ block(state); });
+    }
+}
+
+#pragma mark - QHVCPlayerDelegate
+
+- (void)onPlayerPrepared:(QHVCPlayer *)player {
+    [self emit:@"prepared"];
+    [player play];
+}
+
+- (void)onPlayerFirstFrameRender:(NSDictionary *)mediaInfo player:(QHVCPlayer *)player {
+    [self emit:@"ready"];
+}
+
+- (void)onPlayerFinish:(QHVCPlayer *)player {
+    [self emit:@"finished"];
+}
+
+- (void)onPlayerError:(QHVCPlayerError)error
+                extra:(QHVCPlayerErrorDetailedInfo)extraInfo
+               player:(QHVCPlayer *)player {
+    [self emit:[NSString stringWithFormat:@"error:%ld/%ld", (long)error, (long)extraInfo]];
+}
+
+@end

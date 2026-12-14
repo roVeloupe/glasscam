@@ -5,7 +5,7 @@ struct DeviceDetailView: View {
     let camera: Camera
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
-    @State private var showLiveNote = false
+    @State private var showLive = false
 
     var body: some View {
         NavigationStack {
@@ -18,7 +18,7 @@ struct DeviceDetailView: View {
                         actionCard
                         infoCard
                     }
-                    .frame(width: max(UIScreen.main.bounds.width - 36, 1))
+                    .padding(.horizontal, 18)
                     .padding(.vertical, 8)
                     .frame(maxWidth: .infinity)
                 }
@@ -31,9 +31,8 @@ struct DeviceDetailView: View {
                     Button("完成") { dismiss() }
                 }
             }
-            .sheet(isPresented: $showLiveNote) {
-                LiveNoteView()
-                    .presentationDetents([.medium])
+            .fullScreenCover(isPresented: $showLive) {
+                LiveView(camera: camera)
             }
         }
     }
@@ -90,7 +89,7 @@ struct DeviceDetailView: View {
             .tint(Palette.cyan)
 
             Button {
-                showLiveNote = true
+                showLive = true
             } label: {
                 Label("实时画面", systemImage: "video.fill")
                     .font(.subheadline.weight(.semibold))
@@ -111,34 +110,5 @@ struct DeviceDetailView: View {
             InfoRow(title: "SD 卡", value: camera.sdText)
         }
         .glassCard()
-    }
-}
-
-struct LiveNoteView: View {
-    @Environment(\.dismiss) private var dismiss
-
-    var body: some View {
-        NavigationStack {
-            ZStack {
-                AuroraBackground()
-                VStack(spacing: 14) {
-                    Image(systemName: "film.stack")
-                        .font(.system(size: 34, weight: .light))
-                        .foregroundStyle(Palette.cyan)
-                    Text("实时画面正在接入")
-                        .font(.headline)
-                    Text("网页端走的是 /app/playV2 返回的 HTTP-FLV，私有设备的流用 playKey 做 AES 解密。iOS 没有现成的 FLV + AES 播放器，正在接原生解码。当前版本先完成设备与云录像。")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                        .multilineTextAlignment(.center)
-                    Button("知道了") { dismiss() }
-                        .buttonStyle(.glass)
-                        .padding(.top, 4)
-                }
-                .padding(24)
-            }
-            .navigationTitle("实时画面")
-            .navigationBarTitleDisplayMode(.inline)
-        }
     }
 }

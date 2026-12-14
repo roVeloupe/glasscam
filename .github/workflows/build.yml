@@ -31,19 +31,6 @@ jobs:
       - name: Generate project
         run: xcodegen generate
 
-      - name: Build for simulator
-        run: |
-          set -o pipefail
-          xcodebuild \
-            -project GlassCam.xcodeproj \
-            -scheme GlassCam \
-            -configuration Debug \
-            -sdk iphonesimulator \
-            -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO \
-            build 2>&1 | tee simulator.log | tail -n 60
-
       - name: Build unsigned device app
         run: |
           set -o pipefail
@@ -74,7 +61,6 @@ jobs:
           path: |
             GlassCam-unsigned.ipa
             device.log
-            simulator.log
           if-no-files-found: error
 
       - name: Summary

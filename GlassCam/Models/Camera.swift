@@ -21,6 +21,7 @@ struct Camera: Identifiable, Hashable {
     }
 
     var sdText: String {
-        sdSize > 0 ? ByteCountFormatter.string(fromByteCount: sdSize, countStyle: .file) : "无 SD 录像"
+        guard sdSize > 0 else { return "待设备上报" }
+        return ByteCountFormatter.string(fromByteCount: sdSize, countStyle: .file)
     }
 }

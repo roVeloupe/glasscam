@@ -19,6 +19,9 @@ targets:
       - path: GlassCam
         excludes:
           - "Info.plist"
+    dependencies:
+      - framework: Frameworks/QHVCPlayerKit.framework
+        embed: true
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.roveloupe.glasscam
@@ -30,6 +33,7 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         SUPPORTS_MACCATALYST: NO
         SWIFT_STRICT_CONCURRENCY: minimal
+        SWIFT_OBJC_BRIDGING_HEADER: GlassCam/GlassCam-Bridging-Header.h
 schemes:
   GlassCam:
     build:

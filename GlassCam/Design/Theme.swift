@@ -9,6 +9,14 @@ enum Palette {
 /// Soft aurora backdrop used across all screens.
 struct AuroraBackground: View {
     var body: some View {
+        GeometryReader { proxy in
+            aurora
+                .frame(width: proxy.size.width, height: proxy.size.height)
+        }
+        .ignoresSafeArea()
+    }
+
+    private var aurora: some View {
         ZStack {
             Palette.bg
             Circle()
@@ -28,7 +36,7 @@ struct AuroraBackground: View {
                 .offset(x: -90, y: 430)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .ignoresSafeArea()
+        .clipped()
     }
 }
 
