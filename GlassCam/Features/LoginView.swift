@@ -31,11 +31,14 @@ struct LoginView: View {
                                    title: "官方通道登录",
                                    detail: "在官方网页内完成验证，应用不接触账号密码")
                         FeatureRow(icon: "square.grid.2x2.fill",
-                                   title: "设备与实时画面",
-                                   detail: "网页内核驱动，复用官方播放链路，稳定可用")
+                                   title: "设备原生列表",
+                                   detail: "直接读取网页端设备数据，不再套官方页面")
                         FeatureRow(icon: "clock.arrow.circlepath",
                                    title: "云录像原生回放",
                                    detail: "直连云录像索引，独立播放器，无信息流干扰")
+                        FeatureRow(icon: "waveform.path.ecg",
+                                   title: "实时画面",
+                                   detail: "FLV 流原生解码内核接入中")
                     }
                     .glassCard()
 

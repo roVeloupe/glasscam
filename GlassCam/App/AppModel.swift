@@ -71,6 +71,8 @@ final class AppModel {
         isLoggedIn = false
         cookieCount = 0
         events = []
+        cameras = []
+        deviceError = nil
         errorText = nil
     }
 
