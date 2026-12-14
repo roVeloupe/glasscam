@@ -32,11 +32,11 @@ struct PlaybackView: View {
 
                             HStack(spacing: 12) {
                                 Menu {
-                                    if model.knownSNs.isEmpty {
-                                        Text("暂无序列号")
+                                    if model.cameras.isEmpty {
+                                        Text("暂无设备")
                                     } else {
-                                        ForEach(model.knownSNs, id: \.self) { sn in
-                                            Button(sn) { model.selectedSN = sn }
+                                        ForEach(model.cameras) { camera in
+                                            Button("\(camera.title) · \(camera.sn)") { model.selectedSN = camera.sn }
                                         }
                                     }
                                 } label: {
@@ -97,9 +97,11 @@ struct PlaybackView: View {
                                 Image(systemName: "film.stack")
                                     .font(.system(size: 34, weight: .light))
                                     .foregroundStyle(.tertiary)
-                                Text("当天没有云录像")
+                                Text(model.selectedCamera?.cloudStatus == 0 ? "这台设备没开通云存储" : "当天没有云录像")
                                     .font(.subheadline.weight(.medium))
-                                Text("设备未开通云存储、当天无事件，或接口暂不可用。")
+                                Text(model.selectedCamera?.cloudStatus == 0
+                                     ? "云录像需要开通云存储套餐；本机不伪造录像列表。"
+                                     : "设备当天无事件，或接口暂不可用。")
                                     .font(.caption)
                                     .foregroundStyle(.tertiary)
                                     .multilineTextAlignment(.center)

@@ -74,6 +74,10 @@ final class AppModel {
         errorText = nil
     }
 
+    var selectedCamera: Camera? {
+        cameras.first { $0.sn == selectedSN }
+    }
+
     func loadDevices() async {
         guard isLoggedIn else { return }
         isLoadingDevices = true

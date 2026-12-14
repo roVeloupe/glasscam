@@ -23,16 +23,6 @@ struct JiaClient {
     static let shared = JiaClient()
 
     func events(sn: String, day: String) async throws -> [CloudEvent] {
-        var comps = URLComponents(string: "https://q2.jia.360.cn/cloud/getEventList")
-        comps?.queryItems = [URLQueryItem(name: "lang", value: "zh_CN")]
-        guard let url = comps?.url else { throw JiaError.badURL }
-
-        var req = URLRequest(url: url)
-        req.httpMethod = "POST"
-        req.timeoutInterval = 20
-        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        req.setValue("okhttp/3.3.0", forHTTPHeaderField: "User-Agent")
-
         let parad: [String: Any] = [
             "sn": sn,
             "sday": day,
@@ -46,18 +36,39 @@ struct JiaClient {
         let paradData = try JSONSerialization.data(withJSONObject: parad)
         let paradString = String(data: paradData, encoding: .utf8) ?? "{}"
         let body: [String: Any] = ["from": "mpc_ipcam_and", "parad": paradString]
-        req.httpBody = try JSONSerialization.data(withJSONObject: body)
+        let bodyData = try JSONSerialization.data(withJSONObject: body)
 
-        let (data, resp) = try await URLSession.shared.data(for: req)
-        let code = (resp as? HTTPURLResponse)?.statusCode ?? -1
-        guard code == 200 else { throw JiaError.badStatus(code) }
+        // q2 uses a Volcengine private CA that iOS does not trust; plain HTTP is the fallback.
+        var lastError: Error = JiaError.badURL
+        for base in ["https://q2.jia.360.cn/cloud/getEventList", "http://q2.jia.360.cn/cloud/getEventList"] {
+            guard var comps = URLComponents(string: base) else { continue }
+            comps.queryItems = [URLQueryItem(name: "lang", value: "zh_CN")]
+            guard let url = comps.url else { continue }
 
-        let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
-        if let err = obj["errorCode"] as? Int, err != 0 {
-            let msg = (obj["errorMsg"] as? String) ?? (obj["errmsg"] as? String) ?? "服务端错误 \(err)"
-            throw JiaError.server(msg)
+            var req = URLRequest(url: url)
+            req.httpMethod = "POST"
+            req.timeoutInterval = 20
+            req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+            req.setValue("okhttp/3.3.0", forHTTPHeaderField: "User-Agent")
+            req.httpBody = bodyData
+
+            do {
+                let (data, resp) = try await URLSession.shared.data(for: req)
+                let code = (resp as? HTTPURLResponse)?.statusCode ?? -1
+                guard code == 200 else { throw JiaError.badStatus(code) }
+
+                let obj = (try? JSONSerialization.jsonObject(with: data)) as? [String: Any] ?? [:]
+                if let err = obj["errorCode"] as? Int, err != 0 {
+                    let msg = (obj["errorMsg"] as? String) ?? (obj["errmsg"] as? String) ?? "服务端错误 \(err)"
+                    throw JiaError.server(msg)
+                }
+                let rows = obj["data"] as? [[String: Any]] ?? []
+                return rows.compactMap { CloudEvent.parse($0, fallbackSN: sn) }
+            } catch {
+                lastError = error
+                continue
+            }
         }
-        let rows = obj["data"] as? [[String: Any]] ?? []
-        return rows.compactMap { CloudEvent.parse($0, fallbackSN: sn) }
+        throw lastError
     }
 }
