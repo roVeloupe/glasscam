@@ -1,5 +1,6 @@
 #import "GCPlayer.h"
 #import <QHVCPlayerKit/QHVCPlayerKit.h>
+#import <QHVCCommonKit/QHVCCommonKit.h>
 
 @interface GCPlayerController () <QHVCPlayerDelegate>
 @property (nonatomic, strong, nullable) QHVCPlayer *player;
@@ -32,9 +33,21 @@
         options[@"decryption_key_360"] = self.key;
     }
 
+    // QHVCCommonKit must know the app before playerPrepare, otherwise
+    // relay_manager::get_app() dereferences a null app in the stats path.
+    static dispatch_once_t onceToken;
+    dispatch_once(&onceToken, ^{
+        NSString *deviceId = [[[UIDevice currentDevice] identifierForVendor] UUIDString] ?: @"glasscam";
+        [QHVCCommonCoreEntry coreOnAppStart:@"demo"
+                                     appVer:@"0.3.2"
+                                   deviceId:deviceId
+                                      model:[[UIDevice currentDevice] model]
+                             optionalParams:nil];
+    });
+
     self.player = [[QHVCPlayer alloc] initWithURL:self.url
-                                       channelId:nil
-                                          userId:nil
+                                       channelId:@"demo"
+                                          userId:@"glasscam"
                                         playType:QHVCPlayTypeLive
                                          options:options];
     self.player.playerDelegate = self;
