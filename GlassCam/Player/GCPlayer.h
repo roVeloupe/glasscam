@@ -8,8 +8,9 @@ NS_ASSUME_NONNULL_BEGIN
 
 - (instancetype)initWithURL:(NSString *)url key:(nullable NSString *)key;
 
-/// Creates the render view; call once, then -play.
-- (UIView *)makeViewWithFrame:(CGRect)frame;
+/// Creates the player and attaches its render view to the given container.
+- (void)attachToView:(UIView *)view;
+- (void)resetCanvas;
 - (void)play;
 - (void)stop;
 

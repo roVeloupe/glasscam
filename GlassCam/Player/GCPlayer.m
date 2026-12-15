@@ -19,11 +19,11 @@
     return self;
 }
 
-- (UIView *)makeViewWithFrame:(CGRect)frame {
+- (void)attachToView:(UIView *)view {
     NSMutableDictionary *options = [@{
         @"streamType": @(QHVCStreamTypeDefault),
         @"hardDecode": @YES,
-        @"playMode": @0,
+        @"playMode": @1,
         @"mute": @NO
     } mutableCopy];
 
@@ -39,7 +39,7 @@
     dispatch_once(&onceToken, ^{
         NSString *deviceId = [[[UIDevice currentDevice] identifierForVendor] UUIDString] ?: @"glasscam";
         [QHVCCommonCoreEntry coreOnAppStart:@"demo"
-                                     appVer:@"0.3.2"
+                                     appVer:@"0.3.4"
                                    deviceId:deviceId
                                       model:[[UIDevice currentDevice] model]
                              optionalParams:nil];
@@ -52,19 +52,24 @@
                                          options:options];
     if (!self.player) {
         [self emit:@"error:init_nil"];
-        return [[UIView alloc] initWithFrame:frame];
+        return;
     }
     self.player.playerDelegate = self;
     [self.player setRenderMode:QHVCPlayerRenderModeOut];
-    UIView *surface = [self.player createPlayerViewWithFrame:frame];
-    if (!surface) {
-        [self emit:@"error:view_nil"];
-        return [[UIView alloc] initWithFrame:frame];
-    }
-    return surface;
+    [self.player createPlayerView:view];
+    [self emit:@"attached"];
+}
+
+- (void)resetCanvas {
+    [self.player resetCanvas];
 }
 
 - (void)play {
+    if (!self.player) {
+        [self emit:@"error:play_nil"];
+        return;
+    }
+    [self emit:@"prepare_called"];
     [self.player prepare];
 }
 

@@ -58,6 +58,8 @@ struct LiveView: View {
     private var stageText: String {
         guard ticket != nil else { return "正在获取播放地址…" }
         switch lastState {
+        case "attached": return "播放器已挂载…"
+        case "prepare_called": return "已发起连接…"
         case "prepared": return "已打开流，等待首帧…"
         case "ready": return "首帧已渲染"
         case "idle": return "正在初始化播放器…"
@@ -125,6 +127,26 @@ struct LiveView: View {
     }
 }
 
+private final class PlayerHostView: UIView {
+    var onAttach: (() -> Void)?
+    private var fired = false
+
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        guard window != nil, !fired else { return }
+        fired = true
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) { [weak self] in
+            guard self?.window != nil else { return }
+            self?.onAttach?()
+        }
+    }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        subviews.first?.frame = bounds
+    }
+}
+
 private struct PlayerSurface: UIViewRepresentable {
     let ticket: LiveTicket
     @Binding var phase: LivePhase
@@ -139,8 +161,8 @@ private struct PlayerSurface: UIViewRepresentable {
     func makeCoordinator() -> Coordinator { Coordinator() }
 
     func makeUIView(context: Context) -> UIView {
-        let container = UIView()
-        container.backgroundColor = .black
+        let host = PlayerHostView()
+        host.backgroundColor = .black
 
         let controller = GCPlayerController(url: ticket.streamURL.absoluteString, key: ticket.playKey)
         context.coordinator.controller = controller
@@ -159,11 +181,9 @@ private struct PlayerSurface: UIViewRepresentable {
                 break
             }
         }
-        let surface = controller.makeView(withFrame: UIScreen.main.bounds)
-        surface.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        container.addSubview(surface)
-        controller.play()
-        return container
+        controller.attach(to: host)
+        host.onAttach = { controller.play() }
+        return host
     }
 
     func updateUIView(_ uiView: UIView, context: Context) {}
