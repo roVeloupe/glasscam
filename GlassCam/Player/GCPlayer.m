@@ -46,13 +46,22 @@
     });
 
     self.player = [[QHVCPlayer alloc] initWithURL:self.url
-                                       channelId:@"demo"
+                                       channelId:@"demo_cid"
                                           userId:@"glasscam"
                                         playType:QHVCPlayTypeLive
                                          options:options];
+    if (!self.player) {
+        [self emit:@"error:init_nil"];
+        return [[UIView alloc] initWithFrame:frame];
+    }
     self.player.playerDelegate = self;
     [self.player setRenderMode:QHVCPlayerRenderModeOut];
-    return [self.player createPlayerViewWithFrame:frame];
+    UIView *surface = [self.player createPlayerViewWithFrame:frame];
+    if (!surface) {
+        [self emit:@"error:view_nil"];
+        return [[UIView alloc] initWithFrame:frame];
+    }
+    return surface;
 }
 
 - (void)play {

@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 enum LivePhase: Equatable {
     case connecting
@@ -10,6 +11,7 @@ struct LiveView: View {
     let camera: Camera
     @Environment(\.dismiss) private var dismiss
     @State private var phase: LivePhase = .connecting
+    @State private var lastState = "idle"
     @State private var ticket: LiveTicket?
     @State private var reloadToken = UUID()
 
@@ -18,12 +20,21 @@ struct LiveView: View {
             Color.black.ignoresSafeArea()
 
             if let ticket {
-                PlayerSurface(ticket: ticket, phase: $phase)
+                PlayerSurface(ticket: ticket, phase: $phase, lastState: $lastState)
                     .ignoresSafeArea()
             }
 
             VStack {
                 topBar
+                if phase == .connecting {
+                    Text(stageText)
+                        .font(.caption2)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .glassEffect(.regular, in: Capsule())
+                        .padding(.top, 2)
+                }
                 Spacer()
                 if case .failed(let message) = phase {
                     errorCard(message)
@@ -34,6 +45,23 @@ struct LiveView: View {
         }
         .task(id: reloadToken) {
             await load()
+        }
+        .task(id: ticket?.streamURL.absoluteString) {
+            guard ticket != nil else { return }
+            try? await Task.sleep(for: .seconds(15))
+            if phase == .connecting {
+                phase = .failed("15 秒没出首帧（\(lastState)）")
+            }
+        }
+    }
+
+    private var stageText: String {
+        guard ticket != nil else { return "正在获取播放地址…" }
+        switch lastState {
+        case "prepared": return "已打开流，等待首帧…"
+        case "ready": return "首帧已渲染"
+        case "idle": return "正在初始化播放器…"
+        default: return "播放器状态：\(lastState)"
         }
     }
 
@@ -100,10 +128,12 @@ struct LiveView: View {
 private struct PlayerSurface: UIViewRepresentable {
     let ticket: LiveTicket
     @Binding var phase: LivePhase
+    @Binding var lastState: String
 
     final class Coordinator {
         var controller: GCPlayerController?
         var phase: Binding<LivePhase>?
+        var lastState: Binding<String>?
     }
 
     func makeCoordinator() -> Coordinator { Coordinator() }
@@ -113,13 +143,11 @@ private struct PlayerSurface: UIViewRepresentable {
         container.backgroundColor = .black
 
         let controller = GCPlayerController(url: ticket.streamURL.absoluteString, key: ticket.playKey)
-        let surface = controller.makeView(withFrame: container.bounds)
-        surface.autoresizingMask = [.flexibleWidth, .flexibleHeight]
-        container.addSubview(surface)
-
         context.coordinator.controller = controller
         context.coordinator.phase = $phase
+        context.coordinator.lastState = $lastState
         controller.onState = { [weak coordinator = context.coordinator] state in
+            coordinator?.lastState?.wrappedValue = state
             switch state {
             case "ready":
                 coordinator?.phase?.wrappedValue = .playing
@@ -131,6 +159,9 @@ private struct PlayerSurface: UIViewRepresentable {
                 break
             }
         }
+        let surface = controller.makeView(withFrame: UIScreen.main.bounds)
+        surface.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        container.addSubview(surface)
         controller.play()
         return container
     }
