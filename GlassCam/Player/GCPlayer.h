@@ -16,6 +16,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 /// "loading" / "ready" / "error:<code>"
 @property (nonatomic, copy, nullable) void (^onState)(NSString *state);
+@property (nonatomic, copy, nullable) void (^onLog)(NSString *line);
 
 @end
 

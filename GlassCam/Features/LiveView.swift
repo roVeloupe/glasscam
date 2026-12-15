@@ -1,4 +1,5 @@
 import SwiftUI
+import Combine
 import UIKit
 
 enum LivePhase: Equatable {
@@ -12,6 +13,7 @@ struct LiveView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var phase: LivePhase = .connecting
     @State private var lastState = "idle"
+    @State private var logLine = ""
     @State private var ticket: LiveTicket?
     @State private var reloadToken = UUID()
 
@@ -36,12 +38,25 @@ struct LiveView: View {
                         .padding(.top, 2)
                 }
                 Spacer()
+                if !logLine.isEmpty {
+                    Text(logLine)
+                        .font(.system(size: 8, weight: .regular, design: .monospaced))
+                        .foregroundStyle(.tertiary)
+                        .lineLimit(3)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 6)
+                }
                 if case .failed(let message) = phase {
                     errorCard(message)
                 }
             }
             .padding(.horizontal, 16)
             .padding(.top, 8)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: Notification.Name("GCPlayerLog"))) { note in
+            if let line = note.object as? String {
+                logLine = String(line.prefix(300))
+            }
         }
         .task(id: reloadToken) {
             await load()

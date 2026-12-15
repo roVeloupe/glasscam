@@ -46,7 +46,7 @@ extension JiaClient {
         }
 
         guard let relay = obj["relayStream"] as? String, !relay.isEmpty,
-              let stream = URL(string: "https://flv-live.jia.360.cn/live_jia_personal/\(relay).flv") else {
+              let stream = URL(string: "http://flv-live.jia.360.cn/live_jia_personal/\(relay).flv") else {
             throw JiaError.server("接口没有返回 relayStream")
         }
         let key = (obj["playKey"] as? String).flatMap { $0.isEmpty ? nil : $0 }

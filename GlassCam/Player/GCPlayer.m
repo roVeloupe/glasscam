@@ -33,6 +33,19 @@
         options[@"decryption_key_360"] = self.key;
     }
 
+    static dispatch_once_t logOnce;
+    dispatch_once(&logOnce, ^{
+        [QHVCPlayer setLogLevel:QHVCPlayerLogLevelDebug];
+        [QHVCPlayer setLogOutputBlock:^(int loggerID, QHVCPlayerLogLevel level, const char *data) {
+            if (!data) { return; }
+            NSString *line = [NSString stringWithUTF8String:data];
+            if (line.length == 0) { return; }
+            dispatch_async(dispatch_get_main_queue(), ^{
+                [[NSNotificationCenter defaultCenter] postNotificationName:@"GCPlayerLog" object:line];
+            });
+        }];
+    });
+
     // QHVCCommonKit must know the app before playerPrepare, otherwise
     // relay_manager::get_app() dereferences a null app in the stats path.
     static dispatch_once_t onceToken;
@@ -87,6 +100,10 @@
     } else {
         dispatch_async(dispatch_get_main_queue(), ^{ block(state); });
     }
+}
+
+- (void)dealloc {
+    [[NSNotificationCenter defaultCenter] removeObserver:self];
 }
 
 #pragma mark - QHVCPlayerDelegate
